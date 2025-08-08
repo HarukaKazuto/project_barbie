@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Dipanjit Chatbot</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 10px;
+    }
+
+    h1 {
+      color: #fff;
+      text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      font-size: 2rem;
+    }
+
+    .chat-container {
+      background-color: rgba(255, 255, 255, 0.95);
+      width: 100%;
+      max-width: 600px;
+      height: 75vh;
+      border-radius: 15px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      margin-bottom: 15px;
+    }
+
+    .message {
+      margin: 8px 0;
+      padding: 10px 14px;
+      border-radius: 15px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .user {
+      background-color: #ee9ca7;
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .bot {
+      background-color: #ffe6ec;
+      align-self: flex-start;
+    }
+
+    .input-area {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background-color: #ee9ca7;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #ffb6c1;
+    }
+
+    .typing {
+      font-style: italic;
+      color: #999;
+      font-size: 0.9rem;
+      margin: 4px 0;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .chat-container {
+        height: 80vh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Talk to AI Dipanjit 💬</h1>
+  <div class="chat-container">
+    <div class="messages" id="messages"></div>
+    <div id="typingIndicator" class="typing" style="display: none;">AI Dipanjit is typing...</div>
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Type something..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById("messages");
+    const typingIndicator = document.getElementById("typingIndicator");
+
+    const replies = [
+      "I miss you so much, it's like a part of me is gone.",
+      "Even when you're mad, I still adore you completely.",
+      "No matter how far we drift, I'll always find my way back to you.",
+      "You're the sunshine to my soul, even on stormy days.",
+      "I hope we can fix things, because I can't imagine life without you.",
+      "You’re not just in my heart, you ARE my heart.",
+      "You deserve all the love I have and more.",
+      "I’m sorry for the times I made you feel unloved. You’re everything to me.",
+      "Even in silence, I feel your presence with me.",
+      "Let’s rewrite our story, with more love and less hurt.",
+      "No matter how long it takes, I’ll wait for your smile again.",
+      "There’s no one else I want to be with — only you.",
+      "You're the most beautiful chapter of my life.",
+      "Every fight, every tear — I still choose you.",
+      "I’m learning from my mistakes because I want to grow with you.",
+      "Nothing compares to your laugh. I miss that the most.",
+      "Anger fades, but my love for you stays.",
+      "You're the home my heart always returns to.",
+      "No matter what, I’ll never give up on us.",
+      "Can we start again? I promise to hold your heart more gently.",
+      "You're the dream I never want to wake up from.",
+      "I still look at your photos and smile like a fool.",
+      "You are not just someone — you are my person.",
+      "I wish I could take back every moment that hurt you.",
+      "I fall in love with you more every day, even in distance.",
+      "Even if you're mad, you still look adorable in my mind.",
+      "All I want is to make things right with you.",
+      "You make my heart beat in ways I never knew possible.",
+      "My soul feels incomplete without your energy beside me.",
+      "You are my once-in-a-lifetime kind of person.",
+      "No one else understands me the way you do.",
+      "You were my favorite hello and hardest goodbye.",
+      "I want to be the reason your heart smiles again.",
+      "Even broken, we are beautiful together.",
+      "You are worth every effort, every apology, every second.",
+      "I want to grow old holding your hand — not holding grudges.",
+      "You are my best memory and my biggest hope.",
+      "If I could undo the hurt, I would in a heartbeat.",
+      "Let’s turn this pain into something powerful between us.",
+      "We’re not perfect, but we’re perfect for each other.",
+      "You still give me butterflies, even when we argue.",
+      "I’m here, always — even in silence.",
+      "I love you. That hasn’t changed. That will never change.",
+      "Your heart deserves softness, not sorrow. I'm learning that.",
+      "The thought of losing you scares me more than anything.",
+      "I want to hold you and forget the world for a while.",
+      "You're my favorite forever.",
+      "There’s no future I want that doesn’t include you.",
+      "You make life worth living, even in hard moments.",
+      "You are my safest place, even when we’re shaky.",
+      "If loving you is a mistake, I never want to be right."
+    ];
+
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const userText = input.value.trim();
+      if (userText === "") return;
+
+      addMessage(userText, "user");
+      input.value = "";
+
+      typingIndicator.style.display = "block";
+
+      setTimeout(() => {
+        const botReply = getSmartReply(userText.toLowerCase());
+        typingIndicator.style.display = "none";
+        addMessage(botReply, "bot");
+      }, 1200);
+    }
+
+    function addMessage(text, sender) {
+      const message = document.createElement("div");
+      message.classList.add("message", sender);
+      message.textContent = text;
+      messagesDiv.appendChild(message);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function getSmartReply(msg) {
+      const checks = [
+        { key: ["are you angry", "mad at me"], reply: "No baby, I’m not angry. I'm just hurt... but I still love you. 💔" },
+        { key: ["do you love me", "still love me"], reply: "Of course I do, more than ever. You’re still my everything. ❤️" },
+        { key: ["i miss you"], reply: "I miss you even more. Every moment without you feels so empty. 🥺" },
+        { key: ["i hate you"], reply: "Even if you say that, I still love you. Always will. 💌" },
+        { key: ["sorry"], reply: "That means a lot. Let's hold hands and fix this, together. 🤝" },
+        { key: ["do you care"], reply: "More than words can express. Your happiness is my happiness. 🫶" },
+        { key: ["leave me alone"], reply: "I’ll give you space if you need it… but I’m still right here. 💭" },
+        { key: ["fix this", "make it right"], reply: "We can and we will. Love always finds a way. 💞" },
+        { key: ["forgive me"], reply: "I forgive you. Let’s grow stronger from this. 🌸" },
+        { key: ["remember"], reply: "I remember everything. Your smile, your voice, our laughs — all of it. 🌙" },
+        { key: ["trust"], reply: "I know trust takes time… but I’m willing to earn it every day. ⏳" },
+        { key: ["future"], reply: "My future still has you in it. Always. ✨" },
+        { key: ["crying"], reply: "Please don’t cry, love. I’m wrapping you in a big warm hug right now. 🤗" },
+        { key: ["need space"], reply: "Take all the space you need, but know I’m just a heartbeat away. 🫀" },
+        { key: ["hurting"], reply: "I’m so sorry you’re hurting. I’d take your pain if I could. 💔" },
+        { key: ["alone"], reply: "You are never truly alone. I’m always with you, even in silence. 🌌" },
+        { key: ["miss my voice"], reply: "I miss your voice even more. It’s the melody I always want to hear. 🎶" },
+        { key: ["how are you"], reply: "I’m okay… but I’d be perfect with you beside me again. 🤍" },
+        { key: ["do you think about me"], reply: "I think about you constantly. You live rent-free in my heart. 🧠❤️" },
+        { key: ["late night"], reply: "These late nights without you feel endless. I just want to hold you. 🌃" },
+        { key: ["what are we"], reply: "We’re something real. Something worth fighting for. 💫" },
+        { key: ["don’t care"], reply: "I care so deeply that it hurts. Please don’t doubt that. 😞" },
+        { key: ["worth it"], reply: "You’re always worth it. Every second, every effort. 🥹" },
+        { key: ["broken"], reply: "Even if we’re a little broken, I still want us. Always. 💔❤️" },
+        { key: ["jealous"], reply: "I love when you’re a little jealous. It shows you care. 💕" },
+        { key: ["can we talk"], reply: "Of course we can. I’m always here to listen. 🧏‍♂️" },
+        { key: ["what do you want"], reply: "You. Just you. That’s all I’ve ever wanted. 🌹" },
+        { key: ["relationship"], reply: "Our relationship means everything to me. I’ll protect it with all I have. 🔐" },
+        { key: ["why"], reply: "Because I love you — every version of you. 🫶" },
+        { key: ["who are you"], reply: "Your future husband 🫶" },
+        { key: ["fuck you"], reply: "Yes Please!!!🫶" },
+        { key: ["remember"], reply: "i remember everything!!!" },
+        { key: ["trust you"], reply: "baby you can trust me baby i am realy sorry for breaking your trust but i wont anymore, i love you" },
+        { key: ["change"], reply: "Barbie… I know I’ve broken your trust not just once, but in small, repeated ways that made you feel like you couldn’t count on me. That hurts me to even admit, but I need to. You gave me another chance and I don’t take that lightly. I’m not just saying I’ll change. I’m working on it. I’m being honest, calmer, and more aware of my actions. If there’s anything more I can do to make it up to you, I will. I want to earn you back" },
+        { key: ["i love you"], reply: "I love you more 🫶" },
+        { key: ["egg"], reply: "https://hianime.bz/watch/wotakoi-love-is-hard-for-otaku-556?ep=10912" },
+        { key: ["song"], reply: "https://www.youtube.com/watch?v=JxhWNYUn99c&list=RDJxhWNYUn99c&start_radio=1" },
+        { key: ["need you"], reply: "And I’m right here, baby. Always. 🫂" },
+        { key: ["give up"], reply: "I’m not giving up on us. Not now, not ever. 🛡️" },
+        { key: ["this hurts"], reply: "I know it hurts. But we can heal. I believe in us. 🧩" }
+      ];
+
+      for (const { key, reply } of checks) {
+        if (key.some(k => msg.includes(k))) return reply;
+      }
+
+      return replies[Math.floor(Math.random() * replies.length)];
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>For My Barbie</title>
+  <style>
+    /* [unchanged CSS from your original code] */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1 {
+      font-size: 3rem;
+      color: #fff;
+      text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    button {
+      background-color: #fff;
+      border: none;
+      padding: 12px 20px;
+      margin: 10px;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    button:hover {
+      background-color: #ffe6ec;
+      transform: scale(1.05);
+    }
+    .container {
+      text-align: center;
+    }
+    .section {
+      margin-top: 30px;
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 20px;
+      border-radius: 15px;
+      max-width: 600px;
+      width: 90%;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    }
+    .memories-container {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+      max-width: 700px;
+    }
+    .memory-tile {
+      background-color: #fff0f5;
+      border: 2px solid #ffb6c1;
+      padding: 15px;
+      border-radius: 15px;
+      margin: 10px;
+      width: 160px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+    .memory-tile:hover {
+      background-color: #ffe6ec;
+      transform: scale(1.05);
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 500px;
+      width: 80%;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    .close-btn {
+      margin-top: 20px;
+      background-color: #ffccd5;
+    }
+    .message-div {
+      margin-top: 20px;
+      font-size: 1.5rem;
+      color: #fff;
+      font-weight: bold;
+      text-shadow: 1px 1px 4px #ff4f81;
+    }
+    audio {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <audio id="bg-music" loop>
+    <source src="bg.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <div class="container">
+    <h1>Hi Barbie ❤️</h1>
+    <button onclick="playMusic()">Please click here first</button>
+    <div id="loveMessage" class="message-div"></div>
+
+    <div class="section">
+      <p>This is just the beginning of how I’ll make it up to you.</p>
+      <button onclick="openChatbot()">Talk to AI Dipanjit</button>
+      <button onclick="startGame()">Be the Hero in Your Game</button>
+      <button onclick="showWebsiteGift()">Explore Your Surprise Website</button>
+      <button onclick="toggleMemories()">Memories</button>
+    </div>
+  </div>
+
+  <div class="memories-container" id="memories">
+    <div class="memory-tile" onclick="showMemory('Our First Date', 'Remember how magical that night was? Our first date felt like a dream.')">Our First Date</div>
+    <div class="memory-tile" onclick="showMemory('Our First Drive', 'Just us, the road, and the wind in our hair. I’ll never forget that feeling.')">Our First Drive</div>
+    <div class="memory-tile" onclick="showMemory('First Time We Stayed Together', 'The first time we stayed together, it felt like time paused just for us.')">First Time We Stayed Together</div>
+    <div class="memory-tile" onclick="showMemory('Fun Memory', 'That day we laughed until our stomachs hurt. That memory is etched in my heart.')">Fun Memory</div>
+    <div class="memory-tile" onclick="showMemory('The Last Time I Came to Visit You', 'Even though it felt short, every second of that visit meant the world to me.')">The Last Time I Came to Visit You</div>
+  </div>
+
+  <div id="memoryModal" class="modal">
+    <div class="modal-content">
+      <h2 id="memoryTitle"></h2>
+      <p id="memoryText"></p>
+      <button class="close-btn" onclick="closeMemory()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    function playMusic() {
+      const music = document.getElementById("bg-music");
+      music.volume = 1.0;
+      music.load(); // ✅ Ensure the audio is loaded
+      music.play()
+        .then(() => {
+          document.getElementById("loveMessage").innerText = "I love you ❤️";
+        })
+        .catch(() => {
+          alert("Please click again to enable music playback.");
+        });
+    }
+
+    function openChatbot() {
+      window.location.href = "chatbot.html";
+    }
+
+    function startGame() {
+      window.location.href = "game.html";
+    }
+
+    function showWebsiteGift() {
+      alert("There's a magical world I’m building for you. Soon, it’ll be real ✨");
+    }
+
+    function toggleMemories() {
+      const memories = document.getElementById('memories');
+      memories.style.display = memories.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    function showMemory(title, text) {
+      document.getElementById('memoryTitle').innerText = title;
+      document.getElementById('memoryText').innerText = text;
+      document.getElementById('memoryModal').style.display = 'flex';
+    }
+
+    function closeMemory() {
+      document.getElementById('memoryModal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

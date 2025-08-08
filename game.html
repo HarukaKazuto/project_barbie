@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pac-Love</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: black;
+    }
+    #score {
+      text-align: center;
+      font-size: 24px;
+      margin: 10px;
+    }
+    #startContainer {
+      text-align: center;
+      margin: 20px;
+    }
+    #startButton {
+      padding: 12px 24px;
+      font-size: 20px;
+      background-color: #ff3366;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #startButton:hover {
+      background-color: #ff6699;
+    }
+  </style>
+</head>
+<body>
+  <div id="score">Score: 0</div>
+  <div id="startContainer">
+    <button id="startButton" onclick="startGame()">Start Game</button>
+  </div>
+  <canvas id="gameCanvas" width="1600" height="1200"></canvas>
+
+  <audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const tileSize = 40;
+    const rows = 30;
+    const cols = 40;
+
+    const maze = Array.from({ length: rows }, (_, row) =>
+      Array.from({ length: cols }, (_, col) => {
+        if (row === 0 || col === 0 || row === rows - 1 || col === cols - 1) return 1;
+        const rand = Math.random();
+        if (rand < 0.1) return 1;
+        else if (rand < 0.4) return 2;
+        else if (rand < 0.45) return 3;
+        else if (rand < 0.5) return 4;
+        else return 0;
+      })
+    );
+
+    const wallColor = "#ff3366";
+    const pathColor = "#000000";
+    const heartColor = "#ffcccc";
+    const powerColor = "#ff66ff";
+    const chocolateColor = "#d2691e";
+
+    const player = {
+      row: 1,
+      col: 1,
+      color: "#ffff66"
+    };
+
+    const ghostEmojis = ["😡", "😠", "😤", "😒", "😾", "👿", "🤬", "😬", "😣", "😧", "😡", "😠", "😤", "😒", "😾"];
+    const ghosts = [];
+
+    for (let i = 0; i < 15; i++) {
+      let row = Math.floor(Math.random() * rows);
+      let col = Math.floor(Math.random() * cols);
+      while (maze[row][col] === 1 || (row === 1 && col === 1)) {
+        row = Math.floor(Math.random() * rows);
+        col = Math.floor(Math.random() * cols);
+      }
+      ghosts.push({ row, col, emoji: ghostEmojis[i], dir: { row: 0, col: 0 } });
+    }
+
+    let score = 0;
+    const totalHearts = maze.flat().filter(v => v === 2 || v === 4).length;
+
+    function drawGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawMaze();
+      drawPlayer();
+      drawGhosts();
+    }
+
+    function drawMaze() {
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const tile = maze[row][col];
+          const x = col * tileSize;
+          const y = row * tileSize;
+
+          if (tile === 1) {
+            ctx.fillStyle = wallColor;
+            ctx.fillRect(x, y, tileSize, tileSize);
+          } else {
+            ctx.fillStyle = pathColor;
+            ctx.fillRect(x, y, tileSize, tileSize);
+
+            if (tile === 2) {
+              ctx.beginPath();
+              ctx.arc(x + tileSize / 2, y + tileSize / 2, 6, 0, Math.PI * 2);
+              ctx.fillStyle = heartColor;
+              ctx.fill();
+            }
+
+            if (tile === 3) {
+              ctx.beginPath();
+              ctx.arc(x + tileSize / 2, y + tileSize / 2, 10, 0, Math.PI * 2);
+              ctx.fillStyle = powerColor;
+              ctx.fill();
+            }
+
+            if (tile === 4) {
+              ctx.fillStyle = chocolateColor;
+              ctx.fillRect(x + tileSize / 2 - 5, y + tileSize / 2 - 5, 10, 10);
+            }
+          }
+        }
+      }
+    }
+
+    function drawPlayer() {
+      const x = player.col * tileSize + tileSize / 2;
+      const y = player.row * tileSize + tileSize / 2;
+      ctx.beginPath();
+      ctx.arc(x, y, tileSize / 2 - 4, 0, Math.PI * 2);
+      ctx.fillStyle = player.color;
+      ctx.fill();
+    }
+
+    function drawGhosts() {
+      ghosts.forEach(ghost => {
+        const x = ghost.col * tileSize + tileSize / 2;
+        const y = ghost.row * tileSize + tileSize / 2;
+        ctx.font = "28px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ghost.emoji, x, y);
+      });
+    }
+
+    function moveGhosts() {
+      ghosts.forEach(ghost => {
+        const directions = [
+          { row: -1, col: 0 },
+          { row: 1, col: 0 },
+          { row: 0, col: -1 },
+          { row: 0, col: 1 }
+        ];
+
+        const validMoves = directions.filter(dir => {
+          const newRow = ghost.row + dir.row;
+          const newCol = ghost.col + dir.col;
+          return maze[newRow] && maze[newRow][newCol] !== 1;
+        });
+
+        if (validMoves.length > 0) {
+          const move = validMoves[Math.floor(Math.random() * validMoves.length)];
+          ghost.row += move.row;
+          ghost.col += move.col;
+        }
+      });
+    }
+
+    function checkCollision() {
+      ghosts.forEach(ghost => {
+        if (ghost.row === player.row && ghost.col === player.col) {
+          alert("Game Over 😢 You got caught by an angry emoji!");
+          window.location.reload();
+        }
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      let newRow = player.row;
+      let newCol = player.col;
+
+      if (e.key === 'ArrowUp' || e.key === 'w') newRow--;
+      else if (e.key === 'ArrowDown' || e.key === 's') newRow++;
+      else if (e.key === 'ArrowLeft' || e.key === 'a') newCol--;
+      else if (e.key === 'ArrowRight' || e.key === 'd') newCol++;
+
+      if (maze[newRow][newCol] !== 1) {
+        player.row = newRow;
+        player.col = newCol;
+
+        if (maze[newRow][newCol] === 2 || maze[newRow][newCol] === 4) {
+          maze[newRow][newCol] = 0;
+          score++;
+          document.getElementById("score").textContent = `Score: ${score}`;
+
+          if (score >= totalHearts) {
+            alert("You found your way back to me 💘");
+            window.location.reload();
+          }
+        }
+      }
+
+      drawGame();
+    });
+
+    function gameLoop() {
+      moveGhosts();
+      checkCollision();
+      drawGame();
+    }
+
+    function startGame() {
+      document.getElementById("bgMusic").play();
+      document.getElementById("startContainer").style.display = "none";
+      setInterval(gameLoop, 200);
+    }
+
+    drawGame();
+  </script>
+</body>
+</html>
